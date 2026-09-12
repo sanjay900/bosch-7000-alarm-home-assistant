@@ -16,36 +16,36 @@
     "step": {
       "auth": {
         "data": {
-          "installer_code": "Installer code",
           "password": "[%key:common::config_flow::data::password%]",
-          "user_code": "User code"
+          "username": "[%key:common::config_flow::data::username%]"
         },
         "data_description": {
-          "installer_code": "The installer code from your panel",
-          "password": "The Mode 2 automation code from your panel",
-          "user_code": "The user code from your panel"
+          "password": "[%key:common::config_flow::data::password%]",
+          "username": "[%key:common::config_flow::data::username%]"
         }
       },
       "reauth_confirm": {
         "data": {
-          "installer_code": "[%key:component::bosch_alarm::config::step::auth::data::installer_code%]",
+          "host": "[%key:common::config_flow::data::host%]",
           "password": "[%key:common::config_flow::data::password%]",
-          "user_code": "[%key:component::bosch_alarm::config::step::auth::data::user_code%]"
+          "username": "[%key:common::config_flow::data::username%]"
         },
         "data_description": {
-          "installer_code": "[%key:component::bosch_alarm::config::step::auth::data_description::installer_code%]",
-          "password": "[%key:component::bosch_alarm::config::step::auth::data_description::password%]",
-          "user_code": "[%key:component::bosch_alarm::config::step::auth::data_description::user_code%]"
+          "host": "[%key:common::config_flow::data::host%]",
+          "password": "[%key:common::config_flow::data::password%]",
+          "username": "[%key:common::config_flow::data::username%]"
         }
       },
       "user": {
         "data": {
           "host": "[%key:common::config_flow::data::host%]",
-          "port": "[%key:common::config_flow::data::port%]"
+          "password": "[%key:common::config_flow::data::password%]",
+          "username": "[%key:common::config_flow::data::username%]"
         },
         "data_description": {
-          "host": "The hostname or IP address of your Bosch alarm panel",
-          "port": "The port used to connect to your Bosch alarm panel. This is usually 7700"
+          "host": "[%key:common::config_flow::data::host%]",
+          "password": "[%key:common::config_flow::data::password%]",
+          "username": "[%key:common::config_flow::data::username%]"
         }
       }
     }

@@ -1,7 +1,5 @@
 """Config flow for Bosch Alarm integration."""
 
-from __future__ import annotations
-
 import asyncio
 from collections.abc import Mapping
 import logging
@@ -15,19 +13,15 @@ from homeassistant.config_entries import (
     SOURCE_DHCP,
     SOURCE_RECONFIGURE,
     SOURCE_USER,
-    ConfigEntryState,
     ConfigFlow,
     ConfigFlowResult,
 )
-from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, CONF_MODEL
+from homeassistant.const import CONF_HOST, CONF_MODEL, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
-import homeassistant.helpers.config_validation as cv
-from homeassistant.helpers.device_registry import format_mac
-from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import ssl as ssl_util
 
-from .const import CONF_INSTALLER_CODE, CONF_USER_CODE, DOMAIN
+from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -55,7 +49,7 @@ async def try_connect(hass: HomeAssistant, data: dict[str, Any]) -> str:
     )
     desc = await panel.describe()
 
-    return desc.model_name
+    return desc.model_name or "Unknown Model"
 
 
 class BoschAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -130,54 +124,48 @@ class BoschAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
         """Handle the reconfigure step."""
         return await self.async_step_user()
 
-    # async def async_step_reauth(
-    #     self, entry_data: Mapping[str, Any]
-    # ) -> ConfigFlowResult:
-    #     """Perform reauth upon an authentication error."""
-    #     self._data = dict(entry_data)
-    #     return await self.async_step_reauth_confirm()
+    async def async_step_reauth(
+        self, entry_data: Mapping[str, Any]
+    ) -> ConfigFlowResult:
+        """Perform reauth upon an authentication error."""
+        self._data = dict(entry_data)
+        return await self.async_step_reauth_confirm()
 
-    # async def async_step_reauth_confirm(
-    #     self, user_input: dict[str, Any] | None = None
-    # ) -> ConfigFlowResult:
-    #     """Handle the reauth step."""
-    #     errors: dict[str, str] = {}
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Handle the reauth step."""
+        errors: dict[str, str] = {}
 
-    #     # Each model variant requires a different authentication flow
-    #     if "Solution" in self._data[CONF_MODEL]:
-    #         schema = STEP_AUTH_DATA_SCHEMA_SOLUTION
-    #     elif "AMAX" in self._data[CONF_MODEL]:
-    #         schema = STEP_AUTH_DATA_SCHEMA_AMAX
-    #     else:
-    #         schema = STEP_AUTH_DATA_SCHEMA_BG
+        if user_input is not None:
+            reauth_entry = self._get_reauth_entry()
+            self._data.update(user_input)
+            try:
+                (_, _) = await try_connect(self.hass, self._data)
+            except (PermissionError, ValueError) as e:
+                errors["base"] = "invalid_auth"
+                _LOGGER.error("Authentication Error: %s", e)
+            except (
+                OSError,
+                ConnectionRefusedError,
+                ssl.SSLError,
+                TimeoutError,
+            ) as e:
+                _LOGGER.error("Connection Error: %s", e)
+                errors["base"] = "cannot_connect"
+            except Exception:
+                _LOGGER.exception("Unexpected exception")
+                errors["base"] = "unknown"
+            else:
+                return self.async_update_reload_and_abort(
+                    reauth_entry,
+                    data_updates=user_input,
+                )
 
-    #     if user_input is not None:
-    #         reauth_entry = self._get_reauth_entry()
-    #         self._data.update(user_input)
-    #         try:
-    #             (_, _) = await try_connect(self._data, Panel.LOAD_EXTENDED_INFO)
-    #         except (PermissionError, ValueError) as e:
-    #             errors["base"] = "invalid_auth"
-    #             _LOGGER.error("Authentication Error: %s", e)
-    #         except (
-    #             OSError,
-    #             ConnectionRefusedError,
-    #             ssl.SSLError,
-    #             TimeoutError,
-    #         ) as e:
-    #             _LOGGER.error("Connection Error: %s", e)
-    #             errors["base"] = "cannot_connect"
-    #         except Exception:
-    #             _LOGGER.exception("Unexpected exception")
-    #             errors["base"] = "unknown"
-    #         else:
-    #             return self.async_update_reload_and_abort(
-    #                 reauth_entry,
-    #                 data_updates=user_input,
-    #             )
-
-    #     return self.async_show_form(
-    #         step_id="reauth_confirm",
-    #         data_schema=self.add_suggested_values_to_schema(schema, user_input),
-    #         errors=errors,
-    #     )
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=self.add_suggested_values_to_schema(
+                STEP_USER_DATA_SCHEMA, user_input
+            ),
+            errors=errors,
+        )

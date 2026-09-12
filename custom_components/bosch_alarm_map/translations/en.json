@@ -2,10 +2,10 @@
     "config": {
         "abort": {
             "already_configured": "Device is already configured",
-            "already_in_progress": "Configuration flow is already in progress",
+            "already_in_progress": "This is already being configured. Finish the existing configuration before starting again.",
             "device_mismatch": "Please ensure you reconfigure against the same device.",
             "reauth_successful": "Re-authentication was successful",
-            "reconfigure_successful": "Re-configuration was successful"
+            "reconfigure_successful": "Reconfiguration was successful"
         },
         "error": {
             "cannot_connect": "Failed to connect",
@@ -16,36 +16,36 @@
         "step": {
             "auth": {
                 "data": {
-                    "installer_code": "Installer code",
                     "password": "Password",
-                    "user_code": "User code"
+                    "username": "Username"
                 },
                 "data_description": {
-                    "installer_code": "The installer code from your panel",
-                    "password": "The Mode 2 automation code from your panel",
-                    "user_code": "The user code from your panel"
+                    "password": "Password",
+                    "username": "Username"
                 }
             },
             "reauth_confirm": {
                 "data": {
-                    "installer_code": "Installer code",
+                    "host": "Host",
                     "password": "Password",
-                    "user_code": "User code"
+                    "username": "Username"
                 },
                 "data_description": {
-                    "installer_code": "The installer code from your panel",
-                    "password": "The Mode 2 automation code from your panel",
-                    "user_code": "The user code from your panel"
+                    "host": "Host",
+                    "password": "Password",
+                    "username": "Username"
                 }
             },
             "user": {
                 "data": {
                     "host": "Host",
-                    "port": "Port"
+                    "password": "Password",
+                    "username": "Username"
                 },
                 "data_description": {
-                    "host": "The hostname or IP address of your Bosch alarm panel",
-                    "port": "The port used to connect to your Bosch alarm panel. This is usually 7700"
+                    "host": "Host",
+                    "password": "Password",
+                    "username": "Username"
                 }
             }
         }
