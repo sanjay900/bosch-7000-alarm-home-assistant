@@ -61,7 +61,7 @@ class PanelOutputEntity(BoschAlarmOutputEntity, SwitchEntity):
     @property
     def is_on(self) -> bool:
         """Check if this entity is on."""
-        return self._output.on or False
+        return self._output.on
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn on this output."""

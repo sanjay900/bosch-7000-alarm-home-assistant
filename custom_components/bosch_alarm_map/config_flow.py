@@ -77,7 +77,6 @@ class BoschAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
             if self.source == SOURCE_USER:
                 self._async_abort_entries_match({CONF_HOST: user_input[CONF_HOST]})
             try:
-                # Use load_selector = 0 to fetch the panel model without authentication.
                 model = await try_connect(self.hass, user_input)
             except (
                 OSError,

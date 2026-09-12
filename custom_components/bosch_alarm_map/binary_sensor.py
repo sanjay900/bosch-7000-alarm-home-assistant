@@ -75,7 +75,7 @@ class AreaReadyToArmSensor(BoschAlarmAreaEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool:
         """Return if this panel is ready to arm."""
-        return self._area.ready_to_arm or False
+        return self._area.ready_to_arm
 
 
 class PointSensor(BoschAlarmPointEntity, BinarySensorEntity):
@@ -100,4 +100,4 @@ class PointSensor(BoschAlarmPointEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool:
         """Return if this point sensor is on."""
-        return self._point.active or False
+        return self._point.active
