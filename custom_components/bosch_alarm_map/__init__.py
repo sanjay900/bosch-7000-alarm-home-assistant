@@ -50,16 +50,40 @@ async def async_setup_entry(hass: HomeAssistant, entry: BoschAlarmConfigEntry) -
 
     device_registry = dr.async_get(hass)
 
-    desc = await panel.describe()
+    desc = panel.description
+    assert desc is not None  # set by panel.load()
+    panel_id = entry.unique_id or entry.entry_id
 
-    device_registry.async_get_or_create(
+    panel_device = device_registry.async_get_or_create(
         config_entry_id=entry.entry_id,
-        identifiers={(DOMAIN, entry.unique_id or entry.entry_id)},
+        identifiers={(DOMAIN, panel_id)},
         name=desc.friendly_name,
         manufacturer="Bosch Security Systems",
         model=desc.model_name,
         sw_version=desc.firmware_version,
     )
+
+    # Points and outputs the panel reports as disabled are usually not
+    # configured. Create their devices disabled, so their entities start
+    # disabled too and come back on if the user enables the device. Only
+    # done for new devices, so a user's later choice is never overridden.
+    for kind, items in (("point", panel.points), ("output", panel.outputs)):
+        for index, item in items.items():
+            if item.enabled:
+                continue
+            identifier = (DOMAIN, f"{panel_id}_{kind}_{index}")
+            if device_registry.async_get_device_by_identifier(
+                identifier, entry.entry_id
+            ):
+                continue
+            device_registry.async_get_or_create(
+                config_entry_id=entry.entry_id,
+                identifiers={identifier},
+                name=item.name,
+                manufacturer="Bosch Security Systems",
+                via_device_id=panel_device.id,
+                disabled_by=dr.DeviceEntryDisabler.INTEGRATION,
+            )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
