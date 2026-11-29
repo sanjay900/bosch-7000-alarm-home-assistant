@@ -1,5 +1,7 @@
 """Support for Bosch Alarm Panel binary sensors."""
 
+from typing import override
+
 from bosch_alarm_map.models.point_list import Point
 from bosch_alarm_map.panel import Panel
 
@@ -8,8 +10,8 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import BoschAlarmConfigEntry
 from .entity import BoschAlarmAreaEntity, BoschAlarmPointEntity
+from .types import BoschAlarmConfigEntry
 
 
 async def async_setup_entry(
@@ -72,6 +74,8 @@ class AreaReadyToArmSensor(BoschAlarmAreaEntity, BinarySensorEntity):
         self._attr_translation_key = f"area_ready_to_arm_{arm_type}"
         self._attr_unique_id = f"{self._area_unique_id}_ready_to_arm_{arm_type}"
 
+    @override
+
     @property
     def is_on(self) -> bool:
         """Return if this panel is ready to arm."""
@@ -96,6 +100,8 @@ class PointSensor(BoschAlarmPointEntity, BinarySensorEntity):
         super().__init__(hass, panel, point_id, point, unique_id, config_entry_id)
         self._point = point
         self._attr_unique_id = self._point_unique_id
+
+    @override
 
     @property
     def is_on(self) -> bool:

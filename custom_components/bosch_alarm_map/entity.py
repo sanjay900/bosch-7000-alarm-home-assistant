@@ -1,15 +1,15 @@
-"""Support for Bosch Alarm Panel History as a sensor."""
+"""Base entities for the Bosch Alarm integration."""
+
+from typing import override
 
 from bosch_alarm_map.panel import Output, Panel, Point
 
-from homeassistant.components.sensor import Entity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity import Entity
 
 from .const import DOMAIN
-
-PARALLEL_UPDATES = 0
 
 
 class BoschAlarmEntity(Entity):
@@ -32,14 +32,20 @@ class BoschAlarmEntity(Entity):
             manufacturer="Bosch Security Systems",
         )
 
+    @override
+
     @property
     def available(self) -> bool:
         """Return True if entity is available."""
         return self.panel.connected()
 
+    @override
+
     async def async_added_to_hass(self) -> None:
         """Observe state changes."""
         self.panel.connection_status_observer.attach(self.schedule_update_ha_state)
+
+    @override
 
     async def async_will_remove_from_hass(self) -> None:
         """Stop observing state changes."""
@@ -77,6 +83,8 @@ class BoschAlarmAreaEntity(BoschAlarmEntity):
             ),
         )
 
+    @override
+
     async def async_added_to_hass(self) -> None:
         """Observe state changes."""
         await super().async_added_to_hass()
@@ -86,6 +94,8 @@ class BoschAlarmAreaEntity(BoschAlarmEntity):
             self._area.ready_observer.attach(self.schedule_update_ha_state)
         if self._observe_status:
             self._area.status_observer.attach(self.schedule_update_ha_state)
+
+    @override
 
     async def async_will_remove_from_hass(self) -> None:
         """Stop observing state changes."""
@@ -124,10 +134,14 @@ class BoschAlarmPointEntity(BoschAlarmEntity):
             ),
         )
 
+    @override
+
     async def async_added_to_hass(self) -> None:
         """Observe state changes."""
         await super().async_added_to_hass()
         self._point.status_observer.attach(self.schedule_update_ha_state)
+
+    @override
 
     async def async_will_remove_from_hass(self) -> None:
         """Stop observing state changes."""
@@ -161,10 +175,14 @@ class BoschAlarmOutputEntity(BoschAlarmEntity):
             ),
         )
 
+    @override
+
     async def async_added_to_hass(self) -> None:
         """Observe state changes."""
         await super().async_added_to_hass()
         self._output.status_observer.attach(self.schedule_update_ha_state)
+
+    @override
 
     async def async_will_remove_from_hass(self) -> None:
         """Stop observing state changes."""

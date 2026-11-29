@@ -1,5 +1,7 @@
 """Support for Bosch Alarm Panel."""
 
+from typing import override
+
 from bosch_alarm_map.models.area_list import Area
 from bosch_alarm_map.panel import ArmCommand, ExitDelay, Panel
 
@@ -65,12 +67,16 @@ class AreaAlarmControlPanel(BoschAlarmAreaEntity, AlarmControlPanelEntity):
         self._area_id = area_id
         self._area = area
 
+    @override
+
     @property
     def alarm_state(self) -> AlarmControlPanelState | None:
         """Return the state of the alarm."""
         if self._area.armed:
             return AlarmControlPanelState.ARMED_AWAY
         return AlarmControlPanelState.DISARMED
+
+    @override
 
     async def async_alarm_disarm(self, code: str | None = None) -> None:
         """Disarm this panel."""
@@ -79,6 +85,8 @@ class AreaAlarmControlPanel(BoschAlarmAreaEntity, AlarmControlPanelEntity):
         )
         if resp.get("status") != "OK":
             raise HomeAssistantError(resp.get("info", str(resp)))
+
+    @override
 
     async def async_alarm_arm_away(self, code: str | None = None) -> None:
         """Send arm away command."""

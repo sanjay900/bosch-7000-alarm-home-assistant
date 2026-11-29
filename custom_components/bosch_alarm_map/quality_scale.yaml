@@ -8,43 +8,80 @@ rules:
     status: exempt
     comment: |
       No polling
-  brands: todo
-  common-modules: todo
-  config-flow-test-coverage: todo
-  config-flow: todo
-  dependency-transparency: todo
-  docs-actions: todo
+  brands:
+    status: todo
+    comment: |
+      No brand images are provided.
+  common-modules: done
+  config-flow-test-coverage:
+    status: todo
+    comment: |
+      There are no tests.
+  config-flow: done
+  dependency-transparency:
+    status: todo
+    comment: |
+      bosch_alarm_map is installed from a git branch, it is not published to PyPI.
+  docs-actions:
+    status: exempt
+    comment: |
+      No custom actions defined
+  docs-conditions:
+    status: exempt
+    comment: This integration does not have any conditions.
   docs-high-level-description: todo
   docs-installation-instructions: todo
   docs-removal-instructions: todo
-  entity-event-setup: todo
-  entity-unique-id: todo
-  has-entity-name: todo
-  runtime-data: todo
-  test-before-configure: todo
-  test-before-setup: todo
-  unique-config-entry: todo
+  docs-triggers:
+    status: exempt
+    comment: This integration does not have any triggers.
+  entity-event-setup: done
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
 
   # Silver
-  action-exceptions: todo
-  config-entry-unloading: todo
+  action-exceptions:
+    status: todo
+    comment: |
+      Non-OK responses from the panel raise HomeAssistantError, but network
+      errors (aiohttp.ClientError, TimeoutError) from arm/set_output_state
+      are not caught and propagate as raw exceptions.
+  config-entry-unloading: done
   docs-configuration-parameters:
     status: exempt
     comment: |
       No options flow is provided.
   docs-installation-parameters: todo
-  entity-unavailable: todo
-  integration-owner: todo
-  log-when-unavailable: todo
-  parallel-updates: todo
-  reauthentication-flow: todo
-  test-coverage: todo
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable:
+    status: todo
+    comment: |
+      The library logs a warning on every failed reconnect attempt instead of
+      once when the connection is lost and once when it comes back.
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage:
+    status: todo
+    comment: |
+      There are no tests.
 
   # Gold
-  devices: todo
+  devices: done
   diagnostics: todo
-  discovery-update-info: todo
-  discovery: todo
+  discovery-update-info:
+    status: exempt
+    comment: |
+      The panel is not discoverable.
+  discovery:
+    status: exempt
+    comment: |
+      The panel does not advertise over mDNS or SSDP and its MAC address
+      uses a generic Microchip prefix, so there is nothing reliable to match on.
   docs-data-update: todo
   docs-examples: todo
   docs-known-limitations: todo
@@ -56,13 +93,23 @@ rules:
     status: exempt
     comment: |
       Device type integration
-  entity-category: todo
-  entity-device-class: todo
-  entity-disabled-by-default: todo
-  entity-translations: todo
-  exception-translations: todo
-  icon-translations: todo
-  reconfiguration-flow: todo
+  entity-category: done
+  entity-device-class:
+    status: todo
+    comment: |
+      Point binary sensors have no device class.
+  entity-disabled-by-default:
+    status: todo
+    comment: |
+      The area ready to arm diagnostic sensors could be disabled by default.
+  entity-translations: done
+  exception-translations:
+    status: todo
+    comment: |
+      Setup errors are translated, but errors raised from arming and output
+      control use the raw message returned by the panel.
+  icon-translations: done
+  reconfiguration-flow: done
   repair-issues:
     status: exempt
     comment: |
@@ -73,9 +120,10 @@ rules:
       Device type integration
 
   # Platinum
-  async-dependency: todo
-  inject-websession:
-    status: exempt
+  async-dependency: done
+  inject-websession: done
+  strict-typing:
+    status: todo
     comment: |
-      Integration does not make any HTTP requests.
-  strict-typing: todo
+      The library does not ship type information and the integration is not
+      checked with mypy in strict mode.

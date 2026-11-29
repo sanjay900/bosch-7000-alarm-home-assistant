@@ -9,7 +9,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.util import ssl as ssl_util
 
 from .const import DOMAIN
 from .types import BoschAlarmConfigEntry
@@ -27,9 +26,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: BoschAlarmConfigEntry) -
     """Set up Bosch Alarm from a config entry."""
 
     panel = Panel(
-        session=async_get_clientsession(
-            hass, verify_ssl=False, ssl_cipher=ssl_util.SSLCipherList.INTERMEDIATE
-        ),
+        session=async_get_clientsession(hass, verify_ssl=False),
         host=entry.data[CONF_HOST],
         username=entry.data.get(CONF_USERNAME),
         password=entry.data.get(CONF_PASSWORD),
@@ -69,6 +66,4 @@ async def async_setup_entry(hass: HomeAssistant, entry: BoschAlarmConfigEntry) -
 
 async def async_unload_entry(hass: HomeAssistant, entry: BoschAlarmConfigEntry) -> bool:
     """Unload a config entry."""
-    if unload_ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
-        pass
-    return unload_ok
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)

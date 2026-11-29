@@ -1,6 +1,6 @@
 """Support for Bosch Alarm Panel outputs and doors as switches."""
 
-from typing import Any
+from typing import Any, override
 
 from bosch_alarm_map.panel import Output, Panel
 
@@ -9,8 +9,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import BoschAlarmConfigEntry
 from .entity import BoschAlarmOutputEntity
+from .types import BoschAlarmConfigEntry
 
 
 async def async_setup_entry(
@@ -58,16 +58,22 @@ class PanelOutputEntity(BoschAlarmOutputEntity, SwitchEntity):
         self._attr_unique_id = self._output_unique_id
         self._output = output
 
+    @override
+
     @property
     def is_on(self) -> bool:
         """Check if this entity is on."""
         return self._output.on
+
+    @override
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn on this output."""
         resp = await self.panel.set_output_state(self._output, True)
         if resp.get("status") != "OK":
             raise HomeAssistantError(resp.get("info", str(resp)))
+
+    @override
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn off this output."""

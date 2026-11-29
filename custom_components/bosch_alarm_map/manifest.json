@@ -3,10 +3,10 @@
   "name": "Bosch Alarm (MAP)",
   "codeowners": ["@sanjay900"],
   "config_flow": true,
-  "documentation": "https://www.home-assistant.io/integrations/bosch_alarm",
+  "documentation": "https://github.com/sanjay900/bosch-7000-alarm-home-assistant",
   "integration_type": "device",
   "iot_class": "local_push",
+  "issue_tracker": "https://github.com/sanjay900/bosch-7000-alarm-home-assistant/issues",
   "requirements": ["bosch_alarm_map@git+https://github.com/sanjay900/bosch-alarm-map.git@main"],
-  "support": "community",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }
