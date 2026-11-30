@@ -2,10 +2,10 @@
 
 from ssl import SSLError
 
-from bosch_alarm_map.panel import Panel
+from bosch_alarm_map.panel import Output, Panel, Point
 
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -65,25 +65,45 @@ async def async_setup_entry(hass: HomeAssistant, entry: BoschAlarmConfigEntry) -
 
     # Points and outputs the panel reports as disabled are usually not
     # configured. Create their devices disabled, so their entities start
-    # disabled too and come back on if the user enables the device. Only
-    # done for new devices, so a user's later choice is never overridden.
+    # disabled too. Once the panel reports one as enabled, re-enable its
+    # device, but only if we disabled it: a device disabled by the user is
+    # never touched.
     for kind, items in (("point", panel.points), ("output", panel.outputs)):
         for index, item in items.items():
-            if item.enabled:
-                continue
             identifier = (DOMAIN, f"{panel_id}_{kind}_{index}")
-            if device_registry.async_get_device_by_identifier(
-                identifier, entry.entry_id
-            ):
-                continue
-            device_registry.async_get_or_create(
-                config_entry_id=entry.entry_id,
-                identifiers={identifier},
-                name=item.name,
-                manufacturer="Bosch Security Systems",
-                via_device_id=panel_device.id,
-                disabled_by=dr.DeviceEntryDisabler.INTEGRATION,
+
+            @callback
+            def sync_device(
+                item: Point | Output = item, identifier: tuple[str, str] = identifier
+            ) -> None:
+                device = device_registry.async_get_device_by_identifier(
+                    identifier, entry.entry_id
+                )
+                if device is None:
+                    if not item.enabled:
+                        device_registry.async_get_or_create(
+                            config_entry_id=entry.entry_id,
+                            identifiers={identifier},
+                            name=item.name,
+                            manufacturer="Bosch Security Systems",
+                            via_device_id=panel_device.id,
+                            disabled_by=dr.DeviceEntryDisabler.INTEGRATION,
+                        )
+                elif (
+                    item.enabled
+                    and device.disabled_by is dr.DeviceEntryDisabler.INTEGRATION
+                ):
+                    # Entities disabled along with the device come back on
+                    # automatically and the entry reloads to add them.
+                    device_registry.async_update_device(device.id, disabled_by=None)
+
+            sync_device()
+            # Catch the panel enabling it while we are running.
+            item.status_observer.attach(sync_device)
+            entry.async_on_unload(
+                lambda obs=item.status_observer, cb=sync_device: obs.detach(cb)
             )
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
