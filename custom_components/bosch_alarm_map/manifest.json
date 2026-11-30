@@ -8,5 +8,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/sanjay900/bosch-7000-alarm-home-assistant/issues",
   "requirements": ["bosch_alarm_map@git+https://github.com/sanjay900/bosch-alarm-map.git@main"],
-  "version": "0.2.0"
+  "version": "0.2.1"
 }
