@@ -2,6 +2,7 @@
 
 from ssl import SSLError
 
+from aiohttp import ClientError, ClientResponseError
 from bosch_alarm_map.panel import Output, Panel, Point
 
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, Platform
@@ -36,11 +37,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: BoschAlarmConfigEntry) -
         entry.async_create_background_task(
             hass, panel.subscribe_to_events(), "bosch_alarm_subscribe"
         )
+    except ClientResponseError as err:
+        if err.status in (401, 403):
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN, translation_key="authentication_failed"
+            ) from err
+        raise ConfigEntryNotReady(
+            translation_domain=DOMAIN,
+            translation_key="cannot_connect",
+        ) from err
     except (PermissionError, ValueError) as err:
         raise ConfigEntryAuthFailed(
             translation_domain=DOMAIN, translation_key="authentication_failed"
         ) from err
-    except (TimeoutError, OSError, ConnectionRefusedError, SSLError) as err:
+    except (ClientError, TimeoutError, OSError, SSLError) as err:
         raise ConfigEntryNotReady(
             translation_domain=DOMAIN,
             translation_key="cannot_connect",

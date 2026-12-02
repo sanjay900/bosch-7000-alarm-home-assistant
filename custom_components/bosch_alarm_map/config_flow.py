@@ -5,6 +5,7 @@ import logging
 import ssl
 from typing import Any, override
 
+from aiohttp import ClientError, ClientResponseError
 from bosch_alarm_map.panel import Panel
 import probatio
 
@@ -29,7 +30,7 @@ STEP_USER_DATA_SCHEMA = probatio.Schema(
     }
 )
 
-CONNECTION_ERRORS = (OSError, ConnectionRefusedError, ssl.SSLError, TimeoutError)
+CONNECTION_ERRORS = (ClientError, OSError, ssl.SSLError, TimeoutError)
 AUTH_ERRORS = (PermissionError, ValueError)
 
 
@@ -80,6 +81,13 @@ class BoschAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._async_abort_entries_match({CONF_HOST: user_input[CONF_HOST]})
             try:
                 model = await try_connect(self.hass, user_input)
+            except ClientResponseError as e:
+                if e.status in (401, 403):
+                    _LOGGER.error("Authentication Error: %s", e)
+                    errors["base"] = "invalid_auth"
+                else:
+                    _LOGGER.error("Connection Error: %s", e)
+                    errors["base"] = "cannot_connect"
             except AUTH_ERRORS as e:
                 _LOGGER.error("Authentication Error: %s", e)
                 errors["base"] = "invalid_auth"
@@ -141,6 +149,13 @@ class BoschAlarmConfigFlow(ConfigFlow, domain=DOMAIN):
             self._data.update(user_input)
             try:
                 await try_connect(self.hass, self._data)
+            except ClientResponseError as e:
+                if e.status in (401, 403):
+                    _LOGGER.error("Authentication Error: %s", e)
+                    errors["base"] = "invalid_auth"
+                else:
+                    _LOGGER.error("Connection Error: %s", e)
+                    errors["base"] = "cannot_connect"
             except AUTH_ERRORS as e:
                 _LOGGER.error("Authentication Error: %s", e)
                 errors["base"] = "invalid_auth"
