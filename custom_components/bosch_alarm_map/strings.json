@@ -45,6 +45,11 @@
           "on": "Ready"
         }
       }
+    },
+    "button": {
+      "smoke_reset": {
+        "name": "Reset smoke detectors"
+      }
     }
   },
   "exceptions": {

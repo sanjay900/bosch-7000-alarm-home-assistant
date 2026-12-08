@@ -1,15 +1,17 @@
 """Base entities for the Bosch Alarm integration."""
 
-from typing import override
+from typing import Any, override
 
 from bosch_alarm_map.panel import Output, Panel, Point
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 
 from .const import DOMAIN
+from .device_types import type_label
 
 
 class BoschAlarmEntity(Entity):
@@ -143,6 +145,13 @@ class BoschAlarmPointEntity(BoschAlarmEntity):
 
     @override
 
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the zone type configured on the panel."""
+        return {"zone_type": type_label(self._point)}
+
+    @override
+
     async def async_will_remove_from_hass(self) -> None:
         """Stop observing state changes."""
         await super().async_will_remove_from_hass()
@@ -150,7 +159,7 @@ class BoschAlarmPointEntity(BoschAlarmEntity):
 
 
 class BoschAlarmOutputEntity(BoschAlarmEntity):
-    """A base entity for area related entities within a bosch alarm panel."""
+    """A base entity for output related entities within a bosch alarm panel."""
 
     def __init__(
         self,
@@ -181,6 +190,19 @@ class BoschAlarmOutputEntity(BoschAlarmEntity):
         """Observe state changes."""
         await super().async_added_to_hass()
         self._output.status_observer.attach(self.schedule_update_ha_state)
+
+    @override
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the output event type configured on the panel."""
+        return {"output_type": type_label(self._output)}
+
+    async def _async_set_output(self, on: bool) -> None:
+        """Turn this output on or off, raising if the panel refuses."""
+        resp = await self.panel.set_output_state(self._output, on)
+        if resp.get("status") != "OK":
+            raise HomeAssistantError(resp.get("info", str(resp)))
 
     @override
 

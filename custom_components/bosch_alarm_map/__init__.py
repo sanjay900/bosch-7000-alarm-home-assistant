@@ -12,6 +12,7 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN
+from .device_types import OutputKind, output_kind
 from .types import BoschAlarmConfigEntry
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -19,11 +20,13 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS: list[Platform] = [
     Platform.ALARM_CONTROL_PANEL,
     Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.SIREN,
     Platform.SWITCH,
 ]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: BoschAlarmConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: BoschAlarmConfigEntry) -> None:
     """Set up Bosch Alarm from a config entry."""
 
     panel = Panel(
@@ -80,6 +83,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: BoschAlarmConfigEntry) -
     # never touched.
     for kind, items in (("point", panel.points), ("output", panel.outputs)):
         for index, item in items.items():
+            if isinstance(item, Output) and output_kind(item) is OutputKind.NONE:
+                # No entity is created for it, so don't create an empty device.
+                continue
             identifier = (DOMAIN, f"{panel_id}_{kind}_{index}")
 
             @callback
@@ -115,7 +121,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: BoschAlarmConfigEntry) -
             )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: BoschAlarmConfigEntry) -> bool:

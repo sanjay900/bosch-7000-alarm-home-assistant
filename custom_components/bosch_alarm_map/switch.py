@@ -1,4 +1,4 @@
-"""Support for Bosch Alarm Panel outputs and doors as switches."""
+"""Support for user-controllable Bosch Alarm Panel outputs as switches."""
 
 from typing import Any, override
 
@@ -6,9 +6,9 @@ from bosch_alarm_map.panel import Output, Panel
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .device_types import OutputKind, output_kind
 from .entity import BoschAlarmOutputEntity
 from .types import BoschAlarmConfigEntry
 
@@ -18,7 +18,7 @@ async def async_setup_entry(
     config_entry: BoschAlarmConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up switch entities for outputs."""
+    """Set up switch entities for outputs the user controls."""
 
     panel = config_entry.runtime_data
     entities: list[SwitchEntity] = [
@@ -31,6 +31,7 @@ async def async_setup_entry(
             config_entry.entry_id,
         )
         for output_id, output in panel.outputs.items()
+        if output_kind(output) is OutputKind.SWITCH
     ]
 
     async_add_entities(entities)
@@ -69,14 +70,10 @@ class PanelOutputEntity(BoschAlarmOutputEntity, SwitchEntity):
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn on this output."""
-        resp = await self.panel.set_output_state(self._output, True)
-        if resp.get("status") != "OK":
-            raise HomeAssistantError(resp.get("info", str(resp)))
+        await self._async_set_output(True)
 
     @override
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Turn off this output."""
-        resp = await self.panel.set_output_state(self._output, False)
-        if resp.get("status") != "OK":
-            raise HomeAssistantError(resp.get("info", str(resp)))
+        await self._async_set_output(False)
